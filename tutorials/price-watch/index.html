@@ -1,0 +1,65 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Watch competitor prices daily — and only get emailed when it matters — WorkflowStash Tutorials</title>
+<meta name="description" content="A price alert for every wobble is just noise. This n8n workflow checks your watchlist every morning, sanity-checks what it finds, and emails you only on a real drop, a target hit or a real rise.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/price-watch/">
+<meta property="og:title" content="Watch competitor prices daily — and only get emailed when it matters — WorkflowStash Tutorials">
+<meta property="og:description" content="A price alert for every wobble is just noise. This n8n workflow checks your watchlist every morning, sanity-checks what it finds, and emails you only on a real drop, a target hit or a real rise.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/price-watch/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Watch competitor prices daily \u2014 and only get emailed when it matters", "description": "A price alert for every wobble is just noise. This n8n workflow checks your watchlist every morning, sanity-checks what it finds, and emails you only on a real drop, a target hit or a real rise.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>Watch competitor prices daily — and only get emailed when it matters</h1>
+<p><i>A build walkthrough of the <a href="/products/price-watch/">Price Watch</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>Competitor pricing is the spreadsheet everyone starts and nobody maintains. You check a rival's page, note the price, mean to check again next week — and find out about their sale from a customer. The naive automation (email me every change) is worse: prices wobble by a cent, pages glitch, and by the third false alarm you're ignoring the alerts entirely.</p>
+<p>This workflow checks your watchlist once a day at 08:00 and applies judgement before it bothers you. Each page's current price is compared with the last <i>trusted</i> price in your sheet, and exactly three kinds of move earn an email:</p>
+<table>
+<tr><th>Move</th><th>Meaning</th></tr>
+<tr><td><b>Drop</b></td><td>Price fell past the threshold you set for that item</td></tr>
+<tr><td><b>Target hit</b></td><td>Price reached the target you set — the number you were waiting for</td></tr>
+<tr><td><b>Rise</b></td><td>Price rose past the threshold — often the more interesting signal</td></tr>
+</table>
+<p>Smaller moves in either direction are written to the sheet silently. You stay informed; you are not interrupted.</p>
+<h2>The parts that keep it trustworthy</h2>
+<p><b>Sanity-check before storage.</b> A redesigned page can make an extractor read the wrong number entirely — a strikethrough price, a per-month figure, a bundle total. v2 checks each new price for plausibility before it is stored, so one wild reading can never overwrite your baseline and poison every future comparison.</p>
+<p><b>Failures are counted, not quiet.</b> A page that stops loading no longer fails silently or kills the run: the row's failure count increments, the failure is written to a Watch Log, and repeated failures become visible as a pattern instead of a surprise. Every alert email the workflow fails to send is logged the same way.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<p><b>Every path ends at the sheet.</b> Whatever happened — alert, silent move, suspect reading, fetch failure — the watchlist row is updated with the trusted last price, the check time and the failure count, matched by product URL. Tomorrow's comparison is always against the freshest baseline you can trust.</p>
+<h2>Honest limits</h2>
+<ul>
+<li>Websites change. When a competitor redesigns a product page, extraction may need a tweak; the sanity check protects your baseline in the meantime, and the failure count tells you it happened.</li>
+<li>Check pages the way a polite human would — a once-a-day read of a public product page is what this does. Don't point it at pages behind logins or anywhere the site's terms say no.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its classification logic was exercised offline against sample pages. It has <b>not</b> been import-tested on a live n8n instance. The setup guide's testing section starts with one page whose price you already know.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file, the watchlist template, the three alert email texts and a setup guide with a testing checklist — is <a href="/products/price-watch/"><b>Price Watch, $15</b></a>. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. Watching something more exotic than product pages? That's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
