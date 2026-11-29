@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Know about a one-star review within hours — not weeks — WorkflowStash Tutorials</title>
+<meta name="description" content="Good reviews deserve a fast, specific reply; bad ones deserve a calm one, quickly. This n8n workflow watches your reviews sheet every four hours and drafts both — urgent words get you paged immediately.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/review-monitor/">
+<meta property="og:title" content="Know about a one-star review within hours — not weeks — WorkflowStash Tutorials">
+<meta property="og:description" content="Good reviews deserve a fast, specific reply; bad ones deserve a calm one, quickly. This n8n workflow watches your reviews sheet every four hours and drafts both — urgent words get you paged immediately.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/review-monitor/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Know about a one-star review within hours \u2014 not weeks", "description": "Good reviews deserve a fast, specific reply; bad ones deserve a calm one, quickly. This n8n workflow watches your reviews sheet every four hours and drafts both \u2014 urgent words get you paged immediately.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>Know about a one-star review within hours — not weeks</h1>
+<p><i>A build walkthrough of the <a href="/products/review-monitor/">Review Monitor</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>Reviews are the shop window you don't control. A glowing review answered warmly and specifically reads, to the next customer, like a business that pays attention. A one-star review answered three weeks later — or never — reads like the review was right. The problem is pure logistics: reviews arrive at random hours, on a platform you have to remember to check.</p>
+<p>This workflow checks your reviews sheet every four hours. New reviews arrive in the sheet (pasted in or exported from wherever you collect them); for each new one, the response is drafted and emailed to you, ready to copy-paste:</p>
+<table>
+<tr><th>Rating</th><th>What you get</th></tr>
+<tr><td>4–5 stars</td><td>An AI-drafted warm, specific public reply — specific matters; "thanks for your review" is wallpaper</td></tr>
+<tr><td>1–3 stars</td><td>An alert email with the review, a calm non-defensive draft reply, and a private follow-up suggestion — low reviews deserve human-fast and human-calm, not silence</td></tr>
+</table>
+<h2>The safety layers</h2>
+<p><b>Validation first.</b> Rows missing a Review ID or the review text, or with a rating outside 1–5, are written to a <b>Monitor Log</b> tab with the reason and marked invalid — reported once, never looping, never drafted.</p>
+<p><b>Deduplication, two layers.</b> A Review ID already logged as processed is never drafted again, even if its sheet flag was cleared or the review was pasted onto a second row. Within a single run, only the first row per Review ID is handled.</p>
+<p><b>Urgent words skip the queue.</b> A negative review containing an urgent keyword — <i>refund, lawyer, health, safety, scam, police</i> and similar (the full list is editable) — triggers an immediate URGENT alert with the review quoted in full. No AI sits in that path, so nothing can delay it. The review still gets its calm draft and regular alert as well.</p>
+<p><b>Failures retry; AI failures degrade gracefully.</b> If a draft call fails, the owner email carries a plain hand-written template reply flagged <i>"template fallback — AI draft failed"</i> instead of the run dying or an empty draft going out. Failed sends are logged and the row is <i>not</i> marked processed — it retries on the next run, four hours later.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<h2>Honest limits</h2>
+<ul>
+<li>The workflow works from the sheet, so the sheet has to be fed: paste or export new reviews into it as part of your routine. It drafts replies and alerts — posting the reply on Google is still your click, deliberately, because a public reply should pass a human's eyes.</li>
+<li>AI drafts are drafts. They are specific and warm by design, but read before you paste — especially on the low-star ones, where tone is the whole game.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its Code nodes were exercised offline against fictional reviews. It has <b>not</b> been import-tested on a live n8n instance. The setup guide's checklist starts with invented reviews in a test sheet.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file (28 working nodes), the sheet and Monitor Log layouts, the urgent-keyword list and a setup guide with a testing checklist — is the <a href="/products/review-monitor/"><b>Review Monitor, $17</b></a>. Pair it with the <a href="/tutorials/review-requests/">Review Request Automator</a> and you are both asking for reviews and answering them. Free workflows live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>; a bespoke reputation pipeline is the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
