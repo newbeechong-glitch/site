@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>The lead you answer in five minutes wins — automating the first reply — WorkflowStash Tutorials</title>
+<meta name="description" content="A new lead goes cold while it sits in your inbox. This n8n workflow validates, dedupes and scores every form lead in seconds, then routes it: hot leads ping Slack, everyone gets the right follow-up date.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/instant-lead-responder/">
+<meta property="og:title" content="The lead you answer in five minutes wins — automating the first reply — WorkflowStash Tutorials">
+<meta property="og:description" content="A new lead goes cold while it sits in your inbox. This n8n workflow validates, dedupes and scores every form lead in seconds, then routes it: hot leads ping Slack, everyone gets the right follow-up date.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/instant-lead-responder/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "The lead you answer in five minutes wins \u2014 automating the first reply", "description": "A new lead goes cold while it sits in your inbox. This n8n workflow validates, dedupes and scores every form lead in seconds, then routes it: hot leads ping Slack, everyone gets the right follow-up date.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>The lead you answer in five minutes wins — automating the first reply</h1>
+<p><i>A build walkthrough of the <a href="/products/instant-lead-responder/">Instant Lead Responder</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>Every study of lead response says the same unglamorous thing: the first business to reply gets the conversation, and the odds collapse within the first hour. Meanwhile the typical small business replies when someone next checks the inbox — tomorrow, maybe. The gap isn't effort. It's that a form submission is silent, and silence doesn't feel urgent.</p>
+<p>This workflow makes a new lead loud, sorted and already answered. A form submission hits a webhook; within seconds the lead is validated, checked against your existing leads, scored with its reasons written down, and routed to one of three treatments.</p>
+<h2>Four tabs, one sheet</h2>
+<p>The workflow keeps one Google Sheet with four tabs: <b>Leads</b> (the record), <b>Invalid Leads</b> (junk, with the reason), <b>Follow-ups</b> (dated tasks) and <b>Nurture List</b> (the maybes). Nothing is dropped silently — even a rejected lead leaves a row explaining itself.</p>
+<h2>The flow</h2>
+<p><b>Validate &amp; clean.</b> The email is trimmed, lowercased and regex-checked; the first name, the domain and whether it's a free-mail provider are extracted. An invalid address goes to the Invalid Leads tab with the reason and stops there — no welcome email to a typo.</p>
+<p><b>Duplicate check.</b> The email is looked up in the Leads tab. A returning lead does not become a second row: the existing row is refreshed (<code>last_contact</code> updated, status set to <code>returning</code>) and the team gets a short Slack note that this person has enquired before. That one detail changes the reply you write.</p>
+<p><b>Score with reasons.</b> New leads are scored 0–100 from signals you can read and tune: budget mentioned (up to +40), a company-domain email (+25), a phone number (+20), intent words in the message (+15). The score is stored <i>with its reasons string</i>, so "HOT — 85: budget stated, company domain, phone given" is auditable, not a black box.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<p><b>Route by tier.</b></p>
+<table>
+<tr><th>Tier</th><th>Treatment</th></tr>
+<tr><td>HOT</td><td>Slack alert with score and reasons → personalised welcome email → follow-up task due <b>tomorrow</b></td></tr>
+<tr><td>WARM</td><td>Welcome email → follow-up task due in <b>3 days</b></td></tr>
+<tr><td>COLD</td><td>Appended to the Nurture List. No email sent — a cold lead spammed is a cold lead lost</td></tr>
+</table>
+<p>The dated follow-up tasks are the quiet half of the design. An instant first reply wins the conversation; a follow-up that actually happens on the day it was due wins the job. Both are in the sheet, where they can be seen, instead of in somebody's memory.</p>
+<h2>Honest limits</h2>
+<ul>
+<li>Your form has to be able to send a webhook — Typeform, Tally and Webflow can; Meta Lead Ads need a bridge. If your form can't webhook, this workflow can't hear it.</li>
+<li>The scoring is a heuristic, not a judgement. The weights are starting points in one clearly-marked node; after a month of real leads you'll know which signals actually predict your customers, and you should change them.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its validation, dedupe and scoring logic was exercised offline against sample leads. It has <b>not</b> been import-tested on a live n8n instance. The setup guide's first test uses your own email address as the lead; run it before a real form points at the webhook.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file (18 working nodes), the four-tab sheet layout, the email texts and a setup guide with a testing checklist — is the <a href="/products/instant-lead-responder/"><b>Instant Lead Responder, $12</b></a>. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. Prefer it built around your own form and CRM? That's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
