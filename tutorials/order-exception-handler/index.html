@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Catch the orders that will go wrong — before the customer notices — WorkflowStash Tutorials</title>
+<meta name="description" content="A blank shipping address, a high-value order stuck for days, an old unfulfilled order quietly ageing. This n8n workflow checks your orders sheet every morning and acts on all three.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/order-exception-handler/">
+<meta property="og:title" content="Catch the orders that will go wrong — before the customer notices — WorkflowStash Tutorials">
+<meta property="og:description" content="A blank shipping address, a high-value order stuck for days, an old unfulfilled order quietly ageing. This n8n workflow checks your orders sheet every morning and acts on all three.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/order-exception-handler/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Catch the orders that will go wrong \u2014 before the customer notices", "description": "A blank shipping address, a high-value order stuck for days, an old unfulfilled order quietly ageing. This n8n workflow checks your orders sheet every morning and acts on all three.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>Catch the orders that will go wrong — before the customer notices</h1>
+<p><i>A build walkthrough of the <a href="/products/order-exception-handler/">Order Exception Handler</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>Most order disasters are visible days before they become disasters. The order with no shipping address sits in the sheet, address blank, while the customer assumes it's on its way. The expensive order stuck in "processing" ages quietly. Nobody is neglecting them — they're just rows, and rows don't raise their hands.</p>
+<p>This workflow reads your orders sheet every morning at 08:00 and checks every order against three exception rules, acting differently on each:</p>
+<table>
+<tr><th>Exception</th><th>Action</th></tr>
+<tr><td>Shipping address blank</td><td>Email the customer and ask for the address — politely, while it still feels like service rather than a problem</td></tr>
+<tr><td>High-value order stuck</td><td>Slack alert to you, the same morning — this one needs a human, not a template</td></tr>
+<tr><td>Aged &amp; unfulfilled</td><td>Collected into one daily digest email — the slow-burn list, reviewed over coffee</td></tr>
+</table>
+<p>Every handled row is flagged in the sheet, and quiet days send nothing at all: no exceptions, no email, no noise.</p>
+<h2>The flag is a record, never a filter</h2>
+<p>The v2.1 rebuild fixed a subtle trap. In a naive design, "flagged" means "never look again" — so if the customer email fails to send, the order is flagged, forgotten, and the customer is never asked. Here, every outside-facing node (customer email, Slack alert, digest) has its failure output wired to an <b>Exception Log</b> tab with the order and the error — and because detection runs fresh each morning, a failed message is simply retried tomorrow. The flag records that an exception was handled; the log records what still owes you an action. The failure-shaping code was exercised offline against simulated Gmail, Slack and Sheets errors (7 checks, all passing).</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<h2>Honest limits</h2>
+<ul>
+<li>It can only see what your orders sheet sees. The workflow reads the sheet — exported from your store or kept by hand — so the sheet has to stay current for the checks to mean anything.</li>
+<li>"Stuck" and "aged" are thresholds, and yours will differ from the defaults. They're constants in one place; set them to what "too long" means in your shop before you switch it on.</li>
+<li>The template is structure-checked and its detection logic is unit-tested offline, but it has <b>not</b> been run live against a real store or import-tested on a live n8n instance. Follow the setup guide's testing checklist with a copy of your sheet before you rely on it.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2.1 workflow file, the sheet layout, the customer email and digest texts and a setup guide with a testing checklist — is the <a href="/products/order-exception-handler/"><b>Order Exception Handler, $15</b></a>. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. Different exceptions in your shop? That's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
