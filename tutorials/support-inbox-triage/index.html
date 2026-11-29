@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Triage your support inbox before you've had coffee — WorkflowStash Tutorials</title>
+<meta name="description" content="Every support email classified, urgency-scored and acknowledged — urgent ones in Slack within moments. No AI key, no helpdesk subscription: keyword rules you can read and tune.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/support-inbox-triage/">
+<meta property="og:title" content="Triage your support inbox before you've had coffee — WorkflowStash Tutorials">
+<meta property="og:description" content="Every support email classified, urgency-scored and acknowledged — urgent ones in Slack within moments. No AI key, no helpdesk subscription: keyword rules you can read and tune.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/support-inbox-triage/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Triage your support inbox before you've had coffee", "description": "Every support email classified, urgency-scored and acknowledged \u2014 urgent ones in Slack within moments. No AI key, no helpdesk subscription: keyword rules you can read and tune.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>Triage your support inbox before you've had coffee</h1>
+<p><i>A build walkthrough of the <a href="/products/support-inbox-triage/">Support Inbox Triage</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>A support inbox has two failure modes. The urgent email — the paying customer who can't log in before their own deadline — sits behind six newsletters and a password reset. And every email, urgent or not, waits unacknowledged until a human opens the inbox, which the sender experiences as being ignored.</p>
+<p>This workflow does the sorting the moment mail lands. Each new support email is cleaned into sender, subject and snippet; checked against your Tickets sheet so it is never ticketed twice; classified by keyword rules into billing / tech / account / other; and scored for urgency. Then it is routed:</p>
+<table>
+<tr><th>Urgency</th><th>Treatment</th></tr>
+<tr><td>Urgent</td><td>Slack alert → instant acknowledgement email → ticket logged</td></tr>
+<tr><td>Standard</td><td>Ticket logged → acknowledgement email</td></tr>
+<tr><td>Low</td><td>Ticket logged only — no noise</td></tr>
+</table>
+<p>No AI key and no helpdesk subscription: the classifier is keyword rules in one node, written to be read and tuned. When a customer writes "charged twice" it should land in billing-urgent — and you can see exactly why it did.</p>
+<h2>Failures are logged, not lost</h2>
+<p>The v2.1 rebuild wired every outside-facing node's failure output to a <b>Triage Log</b> tab. The design rule: the work that can still be done honestly still gets done. If the Slack alert fails, the acknowledgement still goes out and the ticket is still logged — the customer is never left unanswered because Slack was down; the failed alert is written to the log with the Slack error. If an acknowledgement fails, that is logged too, with the ticket, so a human can pick it up. Nothing fails silently, and nothing is ticketed twice while retrying.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<h2>Honest limits</h2>
+<ul>
+<li>Keyword rules speak your customers' language only after you tune them. The defaults are a starting vocabulary; spend ten minutes adding the words your customers actually use for "it's broken" and "I want a refund".</li>
+<li>An acknowledgement is not an answer. The workflow buys you a calm inbox and a customer who knows they've been heard; the reply itself is still a human's job — deliberately.</li>
+<li>The template is structure-checked and its classifier logic is unit-tested offline, but it has <b>not</b> been run live against a real inbox or import-tested on a live n8n instance. The setup guide's checklist starts by pointing it at a test mailbox; follow it before it touches your real support address.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2.1 workflow file, the Tickets and Triage Log sheet layouts, the acknowledgement texts and a setup guide with a testing checklist — is the <a href="/products/support-inbox-triage/"><b>Support Inbox Triage, $17</b></a>. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. Need triage that routes into a real helpdesk instead? That's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
