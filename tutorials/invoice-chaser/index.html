@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Your invoice chaser is probably annoying your best clients — WorkflowStash Tutorials</title>
+<meta name="description" content="How the Invoice Chaser workflow was rebuilt with validation, dedupe and owner escalation — so it never chases a typo, a duplicate, or your best client by mistake.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/invoice-chaser/">
+<meta property="og:title" content="Your invoice chaser is probably annoying your best clients — WorkflowStash Tutorials">
+<meta property="og:description" content="How the Invoice Chaser workflow was rebuilt with validation, dedupe and owner escalation — so it never chases a typo, a duplicate, or your best client by mistake.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/invoice-chaser/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Your invoice chaser is probably annoying your best clients", "description": "How the Invoice Chaser workflow was rebuilt with validation, dedupe and owner escalation — so it never chases a typo, a duplicate, or your best client by mistake.", "datePublished": "2026-11-19", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>Your invoice chaser is probably annoying your best clients</h1>
+<p><i>A build walkthrough of the <a href="/products/invoice-chaser/">Invoice Chaser</a> workflow — also published on Dev.to and Hashnode.</i></p>
+<p>A few weeks ago we published the invoice chaser we use ourselves: a Google Sheet of invoices, a daily n8n run, four reminder stages that get firmer as an invoice ages. It worked. Then we sat down and read it the way a client would receive it, and found the flaw in almost every chasing automation, including ours:</p>
+<p><b>The robot treats every row in the sheet as equally true and equally urgent.</b></p>
+<p>A typo'd email address in the sheet? The chaser cheerfully emails a stranger — or dies trying. The same invoice pasted onto two rows during a sheet cleanup? Two final notices. And the client who has paid you on time for two years, who happens to be 15 days late once because their accounts person is on holiday? They get the same day-14 final notice as the client who has never once paid on time. The automation can't tell the difference, because nobody taught it to check anything before it started chasing.</p>
+<p>So we rebuilt it. Same four stages, same email templates — but with a safety layer in front of them. The workflow went from 9 working nodes to 21. Here's the build, including the parts worth stealing for any automation that sends email on your behalf.</p>
+<h2>The shape of it</h2>
+<p>The daily habit is unchanged: a Google Sheet with nine columns (<code>Invoice ID, Client name, Client email, Amount, Currency, Due date, Status, Reminders sent, Last reminded</code>), one new tab called <b>Chase Log</b>, and a run at 09:00. You add a row when you send an invoice; you flip <code>Status</code> to <code>Paid</code> when the money lands.</p>
+<p>What changed is everything between "read the sheet" and "send the email": validate each staged row (bad rows go to the Chase Log and are never emailed), dedupe by invoice ID, route by stage to one of four Gmail nodes, write back only after a successful send, collect the day's high-value final notices into one alert email to you, and log every failed send with its error.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<h2>Step 1: validate before you chase</h2>
+<p>This is the node we now consider non-negotiable in anything that sends email from a spreadsheet. Spreadsheets are typed by humans at 11pm. Humans transpose digits in amounts and paste email addresses with a trailing space, or into the wrong row entirely.</p>
+<pre>// A staged row is only chased when ALL of these hold:
+//   - Client email is present and looks like a real address
+//   - Invoice ID (the invoice number) is present
+//   - Amount is a number and not negative
+// Anything else is written to the Chase Log tab with the reason
+// and never reaches Gmail.
+const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const reasons = [];
+const emailRaw = String(row['Client email'] || '').trim();
+if (!emailRaw) reasons.push('Missing customer email');
+else if (!emailRe.test(emailRaw)) reasons.push('Customer email format looks invalid: ' + emailRaw);
+if (!String(row['Invoice ID'] || '').trim()) reasons.push('Missing invoice number (Invoice ID)');
+const amount = parseFloat(String(row['Amount'] ?? '').replace(/[^0-9.\-]/g, ''));
+if (isNaN(amount)) reasons.push('Amount is not a number');
+else if (amount &lt; 0) reasons.push('Amount is negative');
+row.valid = reasons.length === 0;
+row.invalid_reason = reasons.join('; ');</pre>
+<p>Two details matter. First, the amount parse strips currency symbols and commas, so <code>$1,280.00</code> and <code>1280</code> both pass — the check is for <i>garbage</i>, not formatting pedantry. Second, a failed row isn't dropped silently: it's appended to the Chase Log with every reason found ("Customer email format looks invalid: david@northpeak" — you can see the missing <code>.com</code> immediately). Fix the row and the next daily run picks it up again. The log is the workflow's way of saying "these ones need a human."</p>
+<h2>Step 2: dedupe by invoice number</h2>
+<p>Sheets accrete duplicate rows — a copy-paste during cleanup, an import that ran twice. In v1, a duplicated invoice got chased twice, which is exactly the kind of thing that makes a good client feel harassed by a robot. The dedupe node groups staged rows by <code>Invoice ID</code> within the run: the first row in sheet order is chased; every later row with the same number is logged as a duplicate and skipped. One invoice number gets at most one chase email per stage per day, no matter how messy the sheet gets.</p>
+<h2>Step 3: the four stages (unchanged, deliberately)</h2>
+<table>
+<tr><th>Stage</th><th>Sent when</th><th>Tone</th></tr>
+<tr><td><code>pre</code></td><td>Due date is exactly 3 days away</td><td>Friendly heads-up</td></tr>
+<tr><td><code>due</code></td><td>On the due date</td><td>Neutral, helpful</td></tr>
+<tr><td><code>overdue7</code></td><td>Exactly 7 days overdue</td><td>Firmer, asks for a date</td></tr>
+<tr><td><code>final</code></td><td>14+ days overdue</td><td>Final notice</td></tr>
+</table>
+<p>The guards still apply: only <code>Status = Unpaid</code> rows are ever considered (park a row as <code>On hold</code> or <code>Disputed</code> and it will never be chased), a maximum of 4 reminders per invoice, and at least 3 days between reminders so a manual re-run can't double-send.</p>
+<h2>Step 4: escalate to a human — once a day, in one email</h2>
+<p>The final notice is the email most likely to damage a relationship, and in v1 it just… went out. The obvious fix — email the owner every time — creates alert fatigue by Thursday. So the escalation collects instead: after the sends, one node gathers the day's final notices at or above a threshold (one constant, <code>OWNER_ALERT_THRESHOLD = 500</code> — set it to whatever "big enough that I'd want to know" means in your business) and sends a single digest: invoice number, client, amount, due date, days overdue. The $80 invoice from the chronically late client still gets its final notice from the sequence. But the $2,100 final notice to the client who's never been late before lands in your inbox the same morning, while you can still pick up the phone and have the "is everything OK?" conversation instead of letting the robot have it.</p>
+<h2>Step 5: failures are logged, not fatal</h2>
+<p>Every Gmail node is set to continue on error. A failed send is appended to the Chase Log with the Gmail error message, and the invoice row is <i>not</i> marked as chased, because the write-back only runs after a successful send. One interaction worth knowing: the <code>final</code> stage covers every day from day 14 onward, so a failed final notice retries naturally on the next run. The exact-day stages can't retry — their day has passed — so a Chase Log entry for one of those is your cue to chase that one by hand. We'd rather say that here than let you discover it.</p>
+<h2>Honest limits</h2>
+<ul>
+<li>It only knows what the sheet knows. Forget to flip a paid invoice to <code>Paid</code> and it will chase someone who has paid. The automation removes the writing-and-remembering work, not the two-second status update.</li>
+<li>Gmail caps daily sends (roughly 500/day on a consumer account, 2,000 on Workspace). The once-a-day staged design keeps normal invoice volumes far below that.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its staging, validation, dedupe and digest logic was exercised offline against sample invoices. It has <b>not</b> been import-tested on a live n8n instance. The setup guide walks you through a first run against your own email address; do that before it ever touches a real client.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file, the sheet template, all four email templates in full, and a setup guide with the testing checklist — is the <a href="/products/invoice-chaser/"><b>Invoice Chaser, $19</b></a> (also in <a href="https://n8n.io/workflows/23465">n8n's official template library</a>). Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. And if you'd rather have a workflow like this built around your own invoicing setup, that's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+<p>Either way: check your rows before you chase them. Your best clients will never know you did — which is rather the point.</p>
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
