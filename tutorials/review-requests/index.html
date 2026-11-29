@@ -1,0 +1,68 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>How to ask happy customers for reviews — automatically, and only once — WorkflowStash Tutorials</title>
+<meta name="description" content="Ask too early and it's awkward, too late and they've forgotten. This n8n workflow asks customers 3–30 days after the job, tiers the ask by customer value, and never asks anyone twice.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/review-requests/">
+<meta property="og:title" content="How to ask happy customers for reviews — automatically, and only once — WorkflowStash Tutorials">
+<meta property="og:description" content="Ask too early and it's awkward, too late and they've forgotten. This n8n workflow asks customers 3–30 days after the job, tiers the ask by customer value, and never asks anyone twice.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/review-requests/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to ask happy customers for reviews \u2014 automatically, and only once", "description": "Ask too early and it's awkward, too late and they've forgotten. This n8n workflow asks customers 3\u201330 days after the job, tiers the ask by customer value, and never asks anyone twice.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>How to ask happy customers for reviews — automatically, and only once</h1>
+<p><i>A build walkthrough of the <a href="/products/review-request-automator/">Review Request Automator</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>Happy customers do not leave reviews out of malice. They forget, because the moment passes: the job is done, they're pleased, and by the time they think of it again a week has gone by and the feeling has cooled. The businesses with hundreds of reviews are mostly not better — they just ask, every time, at the right moment.</p>
+<p>The right moment is a window, not a day: too soon (the invoice hasn't even settled) feels pushy; too late and the details have faded. This workflow works the window for you. Every morning it reads your customer sheet, finds the customers whose job finished <b>3 to 30 days ago</b> and who have not been asked yet, and sends each of them the ask that fits their value to you.</p>
+<h2>The sheet</h2>
+<p>One spreadsheet, two tabs. The customers tab carries <code>name, email, job_done_date, review_requested</code> in row 1, plus two optional columns — <code>order_total</code> and <code>order_count</code> — that power the tiering. The second tab is named exactly <b>Review Log</b> (<code>email, name, stage, detail, logged_at</code>) and is where every problem row and failed send ends up, with the reason written next to it.</p>
+<h2>The flow</h2>
+<p><b>09:00 daily check.</b> A schedule trigger reads the sheet and filters to customers inside the 3–30 day window with <code>review_requested</code> still blank.</p>
+<p><b>Validate before sending.</b> Each email address is format-checked. A bad or missing address is written to the Review Log with the reason and never reaches Gmail — the same rule we apply to every workflow here that sends email from a spreadsheet, because spreadsheets are typed by humans at 11pm.</p>
+<p><b>Dedupe by email.</b> If the same customer sits on several rows — a repeat buyer, a sheet cleanup that pasted twice — only the most recent purchase is emailed. The other rows are marked handled in the sheet.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<p><b>Score, then tier the ask.</b> Each remaining customer is scored from order total, repeat orders and recency, with the reasons written out. Then the routing:</p>
+<table>
+<tr><th>Tier</th><th>Who</th><th>What they get</th></tr>
+<tr><td>HIGH</td><td>Your best customers — bigger jobs, repeat work</td><td>The standard request, with your Google review short link</td></tr>
+<tr><td>LOW</td><td>Smaller or first-time jobs</td><td>A softer private-feedback request first — a reply to you, no public link</td></tr>
+</table>
+<p>The tiering is the part worth stealing. A lukewarm first-time customer who gets a public-review link has two options, and one of them is public. The same customer asked privately first will usually just tell you what was off — which is information you wanted anyway.</p>
+<p><b>Mark as asked, log the failures.</b> After a successful send, <code>review_requested = yes</code> is written back matched by email, so nobody is ever asked twice. Both send nodes continue on error: a failed send is appended to the Review Log with the Gmail error and that customer is simply retried on the next morning's run.</p>
+<h2>Honest limits</h2>
+<ul>
+<li>It only knows what the sheet knows. If <code>job_done_date</code> is wrong, the timing is wrong. The automation removes the remembering, not the two-second job of keeping the sheet honest.</li>
+<li>The review link has to be yours: paste your own Google Business Profile short link into the request email during setup, and personalise both email texts — a generic ask converts noticeably worse.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its filtering, validation, dedupe and scoring logic was exercised offline against sample customers. It has <b>not</b> been import-tested on a live n8n instance. The setup guide walks you through a first run against your own email address; do that before it ever writes to a real customer.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file (17 working nodes), the sheet layout, both email texts and a setup guide with a testing checklist — is the <a href="/products/review-request-automator/"><b>Review Request Automator, $12</b></a>. It has also been submitted to n8n's official template library and is in review there. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>, and if you'd rather have this built around your own customer process, that's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
