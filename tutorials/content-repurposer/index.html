@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>One article in, three drafts out — repurposing content without the copy-paste — WorkflowStash Tutorials</title>
+<meta name="description" content="Your blog post already did the hard thinking. This n8n workflow turns each new article into a LinkedIn post, an X post and a video hook — as drafts in a sheet, for your review, never auto-posted.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/content-repurposer/">
+<meta property="og:title" content="One article in, three drafts out — repurposing content without the copy-paste — WorkflowStash Tutorials">
+<meta property="og:description" content="Your blog post already did the hard thinking. This n8n workflow turns each new article into a LinkedIn post, an X post and a video hook — as drafts in a sheet, for your review, never auto-posted.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/content-repurposer/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "One article in, three drafts out \u2014 repurposing content without the copy-paste", "description": "Your blog post already did the hard thinking. This n8n workflow turns each new article into a LinkedIn post, an X post and a video hook \u2014 as drafts in a sheet, for your review, never auto-posted.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>One article in, three drafts out — repurposing content without the copy-paste</h1>
+<p><i>A build walkthrough of the <a href="/products/content-repurposer/">Content Repurposer</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>You wrote the article. That was the expensive part — the thinking, the structure, the examples. Then it sits on your blog being read by whoever already found you, while the same ideas could be working on LinkedIn, on X, in a short video. Everyone knows repurposing is the cheapest content there is. Almost nobody does it, because doing it by hand is an hour of copy-paste and rephrasing per article, forever.</p>
+<p>This workflow does the mechanical half. It watches your RSS feed; each new article becomes three drafts — a LinkedIn post, an X post and a video hook — saved to a Google Sheet for your review. <b>Drafts only.</b> Nothing is posted anywhere by the workflow. You read, you edit, you post — the automation just removes the blank-page hour.</p>
+<h2>The flow</h2>
+<p><b>Dedupe by canonical link.</b> The workflow reads your draft log first and drops any item whose link is already logged. Editing an old post — which can change its feed GUID or date — never triggers a duplicate set of drafts.</p>
+<p><b>Validate before the AI call.</b> Each item needs a title, a link and a real body (100+ characters, HTML stripped) before it is allowed to cost an AI call. Anything thinner goes to a <b>Quality Log</b> tab with the reason. Feed items are messier than you expect — empty bodies, announcement stubs, the occasional test post — and every one of them would otherwise bill you for a confused draft.</p>
+<p><b>Route by length.</b> A substantial article (800+ characters) gets the full three-draft brief. A short one gets a single-post brief instead of being padded into three weak ones.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<p><b>Failure has a fallback, and drafts have a quality gate.</b> If the OpenAI call fails, the run doesn't die: a plain rule-based draft is built from the title and the article's first two sentences and saved clearly marked <code>source = fallback</code>. If even that has nothing to work with, the failure is written to the Quality Log and only that item stops. Then every draft passes a quality gate — empty, under-120-character or prompt-echoing output is saved with <code>status = needs-attention</code> rather than posing as finished work. An optional Telegram ping summarises each run.</p>
+<h2>Honest limits</h2>
+<ul>
+<li>The drafts are starting points. They carry your article's facts, but the judgement — what's actually worth saying on each platform — stays yours. Budget two minutes of editing per draft, not zero.</li>
+<li>The AI call costs real money, if not much: the default model (gpt-4o-mini) runs at a fraction of a cent per article. The validation step exists precisely so junk feed items never reach it.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its validation, fallback and quality-gate logic was exercised offline against sample feed items. It has <b>not</b> been import-tested on a live n8n instance. Point it at your own feed first and read the drafts it makes before you rely on them.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file, the sheet layout, the prompts and a setup guide with a testing checklist — is the <a href="/products/content-repurposer/"><b>Content Repurposer, $12</b></a>. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. Want a repurposing pipeline shaped around your own channels? That's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
