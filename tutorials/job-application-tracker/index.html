@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Every job application in one sheet — and one digest a day — WorkflowStash Tutorials</title>
+<meta name="description" content="Application emails become tidy tracker rows automatically, strong candidates trigger an instant alert, and everyone else arrives in a single 18:00 digest instead of a day of buzzing.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/job-application-tracker/">
+<meta property="og:title" content="Every job application in one sheet — and one digest a day — WorkflowStash Tutorials">
+<meta property="og:description" content="Application emails become tidy tracker rows automatically, strong candidates trigger an instant alert, and everyone else arrives in a single 18:00 digest instead of a day of buzzing.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/job-application-tracker/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Every job application in one sheet \u2014 and one digest a day", "description": "Application emails become tidy tracker rows automatically, strong candidates trigger an instant alert, and everyone else arrives in a single 18:00 digest instead of a day of buzzing.", "datePublished": "2026-11-30", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>Every job application in one sheet — and one digest a day</h1>
+<p><i>A build walkthrough of the <a href="/products/job-application-tracker/">Job Application Tracker</a> workflow — what it does, how it is put together, and where its limits are.</i></p>
+<p>Hiring through email platforms produces a special kind of inbox chaos: dozens of near-identical application notifications, each one a small interruption, none of them a usable list. The information you actually need — who applied, for what, how strong they look — is trapped inside individual emails you'll never re-open.</p>
+<p>This workflow turns that stream into a tracker. Application emails landing in Gmail (directly, or forwarded from LinkedIn, Indeed or your ATS — a Gmail label for them helps) are converted into rows in a Google Sheet: candidate name, email, role, source and CV link, each starting at <code>Stage = New</code>. Duplicates — same person, same role — are never added twice.</p>
+<h2>The v2 additions</h2>
+<p><b>Validation with a quarantine, not a junk drawer.</b> If an email doesn't contain a usable candidate — no name could be extracted, or no plausible candidate email — it no longer becomes a junk row named after the platform. The raw email (from, subject, date, snippet) is written to a <b>Quarantine</b> tab with the reason. Nothing is lost; the tracker just stays clean.</p>
+<p><b>Priority scoring with instant alerts.</b> Each new candidate is scored on signals you can see and edit: years of experience mentioned, skills keywords from a list you control, referral mentions. A candidate at or above the threshold (50 by default) triggers an instant alert email to you. Everyone else simply appears in the digest — strong candidates get speed, the rest get order.</p>
+<p><b>One digest, at 18:00.</b> Instead of a phone buzzing per application, you get a single email listing everyone who applied that day. Both sends (instant alert and digest) continue on error: a failed send is logged to the Quarantine tab with the Gmail error, and the candidate row stays in your sheet either way.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<h2>Honest limits</h2>
+<ul>
+<li>Extraction leans on the shape of platform emails. The common platforms' formats are the design target; an unusual ATS layout may land a few applications in Quarantine until you adjust — which is what the Quarantine tab is for.</li>
+<li>The score is a sorting aid, not a judgement about a person. It ranks who you read first; it should never be the reason a candidate is rejected unread.</li>
+<li>The workflow file is structure-checked — valid file, standard n8n node types, every connection reviewed — and its extraction and scoring logic was exercised offline against sample applications. It has <b>not</b> been import-tested on a live n8n instance. The setup guide's testing section starts with test applications sent to yourself.</li>
+</ul>
+<h2>Where to get it</h2>
+<p>The packaged version — the v2 workflow file, the tracker and Quarantine sheet layouts and a setup guide with a testing checklist — is the <a href="/products/job-application-tracker/"><b>Job Application Tracker, $15</b></a>. Free workflows to borrow from live in our <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">GitHub repository</a>. Hiring flow needs a different shape? That's the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build — $99</b></a>.</p>
+
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
