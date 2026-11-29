@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>How to automate appointment reminders in n8n (and stop losing money to no-shows) — WorkflowStash Tutorials</title>
+<meta name="description" content="An hourly n8n workflow that sends 24-hour and 2-hour appointment reminders from a Google Sheet — with validation, dedupe, a problem log, and reschedule handling.">
+<link rel="canonical" href="https://workflowstash.com/tutorials/appointment-reminders/">
+<meta property="og:title" content="How to automate appointment reminders in n8n (and stop losing money to no-shows) — WorkflowStash Tutorials">
+<meta property="og:description" content="An hourly n8n workflow that sends 24-hour and 2-hour appointment reminders from a Google Sheet — with validation, dedupe, a problem log, and reschedule handling.">
+<meta property="og:url" content="https://workflowstash.com/tutorials/appointment-reminders/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WorkflowStash">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5674564182540375" crossorigin="anonymous"></script>
+<meta name="google-adsense-account" content="ca-pub-5674564182540375">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to automate appointment reminders in n8n (and stop losing money to no-shows)", "description": "An hourly n8n workflow that sends 24-hour and 2-hour appointment reminders from a Google Sheet — with validation, dedupe, a problem log, and reschedule handling.", "datePublished": "2026-11-25", "author": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}, "publisher": {"@type": "Organization", "name": "WorkflowStash", "url": "https://workflowstash.com/"}}</script>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;padding:28px 22px;color:#1a1a1a;line-height:1.65}
+a{color:#1F4E79}
+nav{border-bottom:1px solid #e5e9f0;padding-bottom:12px;margin-bottom:24px;font-size:15px}
+nav a{margin-right:14px;text-decoration:none;font-weight:600}
+nav a:hover{text-decoration:underline}
+.price{font-size:36px;color:#c0392b;font-weight:800}
+.box{background:#f4f7fb;border-radius:10px;padding:16px 22px 22px;margin:26px 0}
+.btn{display:inline-block;background:#1F4E79;color:#fff;padding:12px 26px;border-radius:8px;text-decoration:none;font-weight:700;margin:4px 8px 4px 0}
+.btn.alt{background:#fff;color:#1F4E79;border:2px solid #1F4E79}
+.cat{list-style:none;padding:0}
+.cat li{border-bottom:1px solid #e5e9f0;padding:10px 2px}
+.cat .p{float:right;font-weight:800;color:#c0392b}
+.ad-slot{margin:22px 0;min-height:0}
+details{margin:10px 0}summary{font-weight:700;cursor:pointer}
+footer{margin-top:44px;color:#666;font-size:13px;border-top:1px solid #ddd;padding-top:14px}
+code{background:#f0f2f5;padding:1px 5px;border-radius:4px}
+pre{background:#f0f2f5;padding:12px;border-radius:8px;overflow-x:auto}
+table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:6px 10px}</style></head>
+<body>
+<nav><a href="/">WorkflowStash</a> <a href="/products/">Products</a> <a href="/tutorials/">Tutorials</a> <a href="/use-cases.html">Use Cases</a> <a href="/membership.html">Membership</a> <a href="/free/">Free</a> <a href="/faq.html">FAQ</a> <a href="/about.html">About</a> <a href="/contact.html">Contact</a></nav>
+<div class="ad-slot" data-slot="header"></div>
+
+<h1>How to automate appointment reminders in n8n (and stop losing money to no-shows)</h1>
+<p><i>The build behind the <a href="/products/never-miss-a-booking/">Never Miss a Booking</a> kit — also published on Dev.to and Hashnode.</i></p>
+<p>An empty chair doesn't send you an invoice. It just quietly takes the money.</p>
+<p>If you run a salon, a clinic, a cleaning business, a coaching practice — anything that sells time slots — you know the pattern. A client books, forgets, doesn't show. You lose the hour, and you lose it twice: once when the chair sits empty, and again when you spend your evening texting people to confirm tomorrow.</p>
+<p>Most booking tools will send reminders for you, but only if you pay for the tier that includes them, and only in the exact wording they chose. This is the version you own: a small n8n workflow that reads your appointments from a Google Sheet and emails the reminders itself, on your schedule, in your words.</p>
+<h2>What the flow does</h2>
+<p>Once an hour, it checks a sheet of appointments and sends two emails:</p>
+<ul>
+<li>A <b>24-hour reminder</b>, when the appointment is 22–25 hours away. Longer, friendlier, and it includes any prep notes you wrote in the sheet ("bring your insurance card", "come with clean hair").</li>
+<li>A <b>2-hour reminder</b>, when the appointment is 0.5–3 hours away. Short, urgent, and it adds your address and business phone when those columns are filled in.</li>
+</ul>
+<p>After each send it stamps the row — <code>Reminded24h = yes</code>, <code>Reminded2h = yes</code> — so nobody ever gets the same reminder twice. Cancelled, completed, and no-show rows are skipped automatically.</p>
+<p>The part that makes it usable instead of just clever: nothing fails silently. Every row is validated first. A due appointment with no way to reach the customer (no usable email <i>and</i> no phone number), an unreadable date, or a missing service name is never emailed — it goes to a second tab called <b>Reminder Log</b> with the reason written next to it. Duplicates are caught the same way: if the same booking sits on two rows, only the first one is reminded and the extra row is flagged for you to tidy. A failed send is logged with the error and retried on the next hourly run while the window is still open.</p>
+<p>That Reminder Log tab is the whole system, really. Glance at it once a day, fix what it shows, and the automation stays honest.</p>
+<h2>The sheet</h2>
+<p>One spreadsheet, two tabs. The appointments tab has these headers in row 1:</p>
+<pre>Name | Phone | Email | Service | DateTime | Status | Reminded24h | Reminded2h | Notes</pre>
+<ul>
+<li><b>DateTime</b> is <code>YYYY-MM-DD HH:mm</code> in your local time, e.g. <code>2026-01-15 14:30</code>.</li>
+<li><b>Status</b> is <code>Booked</code> for upcoming appointments. Use <code>Cancelled</code>, <code>Done</code>, or <code>No-show</code> later and the workflow leaves those rows alone.</li>
+<li>Both <code>Reminded</code> flags start at <code>no</code> for every new booking.</li>
+<li><b>Notes</b> holds prep instructions (added to the 24-hour email). <b>Address</b> and <b>BusinessPhone</b> are optional extra columns (added to the 2-hour email).</li>
+</ul>
+<p>The second tab, <b>Reminder Log</b>, has these headers:</p>
+<pre>Name | Email | Phone | Service | DateTime | Stage | Detail | Logged at</pre>
+<p>You never add rows to it yourself. It is where the workflow writes every problem row.</p>
+<div class="ad-slot" data-slot="in-content"></div>
+<h2>When a client reschedules</h2>
+<p>This is the edge case that bites every reminder system, and a reader of the Hashnode edition spotted it within a day of publication: if a client moves their booking, the <code>Reminded</code> flags on the row still say <code>yes</code> — so the new time silently gets no reminder at all.</p>
+<p>The fix is a habit plus one check. Keep one row per booking, keyed by a booking reference you control (the client's name + original slot works; a booking ID is better). When a booking moves, <b>edit the DateTime on that same row and set both Reminded flags back to <code>no</code></b>. Because the workflow keys everything off the row's DateTime and flags, the appointment then gets its full treatment at the new time — 24-hour reminder, 2-hour reminder — and the Reminder Log keeps the history of the move. If you instead create a fresh row for the new time, mark the old row <code>Cancelled</code> in the same motion, or the dedupe check will flag the pair and only remind the first one. The rule to remember: <i>a moved booking is the same row with a new time and fresh flags — never a second live row.</i></p>
+<h2>The nodes</h2>
+<p>The flow is fifteen working nodes plus explanatory sticky notes on the canvas:</p>
+<ol>
+<li><b>Hourly Check</b> — a Schedule Trigger, once an hour, on the hour.</li>
+<li><b>Read Appointments Sheet</b> — pulls every row from the appointments tab.</li>
+<li><b>Filter &amp; Tag Type</b> — works out which rows are due for the 24-hour window and which for the 2-hour window. The email texts and the timing windows live in this node, clearly marked, so you can change both without touching anything else.</li>
+<li><b>Validate</b> — checks each due row has a reachable customer, a readable date/time, and a service name. Bad rows go to the Reminder Log.</li>
+<li><b>Dedupe</b> — same email + date/time + service on two rows means one reminder, and a flag for the spare row.</li>
+<li><b>Route by Tier</b> — splits the 24-hour rows from the 2-hour rows.</li>
+<li><b>Send 24h Reminder / Send 2h Reminder</b> — Gmail nodes, sending from your business inbox so replies land where you read them.</li>
+<li><b>Mark Reminder Sent</b> — writes the <code>yes</code> stamp back to the sheet.</li>
+<li>Three side branches write invalid rows, duplicates, and failed sends to the Reminder Log.</li>
+</ol>
+<p>Fifteen nodes sounds like a lot for "send two emails". Most of them are the safety net — validation, dedupe, logging. That is the difference between an automation you trust and one you quietly stop using after it double-texts a client.</p>
+<h2>Test it before you trust it</h2>
+<ol>
+<li>Add a test row with <b>your own email</b>, a DateTime about 24 hours from now, Status <code>Booked</code>, both flags <code>no</code>.</li>
+<li>Hit <b>Execute Workflow</b> in n8n. You should get the 24-hour reminder, and the sheet should now show <code>Reminded24h = yes</code>.</li>
+<li>Change the test row's DateTime to about 2 hours from now, set <code>Reminded2h</code> back to <code>no</code>, and run again. You should get the 2-hour reminder and the second stamp.</li>
+<li>Test the safety net too: add a copy of the test row, and a row with email <i>and</i> phone left blank. Run once. You should still get only one reminder, and the Reminder Log should gain two rows explaining the duplicate and the unreachable customer.</li>
+<li>Delete the test rows, toggle the workflow to <b>Active</b>, and it checks every hour from then on.</li>
+</ol>
+<p>Two things people get wrong at this step: the DateTime format (it must be exactly <code>YYYY-MM-DD HH:mm</code>), and the timezone. The filter uses your n8n instance's timezone, so set <b>Settings → General → Timezone</b> to your local timezone — otherwise "tomorrow" means somebody else's tomorrow.</p>
+<h2>What about text messages?</h2>
+<p>This workflow sends <b>email</b> reminders. Texts get read faster, and the message wording in the full kit is written SMS-first for exactly that reason — if your booking tool has its own reminder feature, paste the messages in there and let the workflow handle the email side. If you'd like the workflow extended to send SMS through a provider like Twilio, that is a custom build — see the service link below.</p>
+<h2>Where to get it</h2>
+<ul>
+<li>The workflow above is part of the <a href="/products/never-miss-a-booking/"><b>Never Miss a Booking kit ($17)</b></a> — 24 ready-to-send reminder and recovery messages, missed-call scripts, three policy templates, the workflow file, a 15-minute setup guide, and the sheet template. One saved appointment pays for it several times over.</li>
+<li>More free n8n workflows to borrow from: <a href="https://github.com/newbeechong-glitch/free-n8n-workflows">github.com/newbeechong-glitch/free-n8n-workflows</a></li>
+<li>If you'd rather not set it up yourself, the <a href="https://ko-fi.com/workflowstash/commissions"><b>Custom n8n Workflow Build service ($99)</b></a> will build and configure a workflow like this one for your accounts.</li>
+</ul>
+<p>One honest note: the workflow file is structure-checked — built from standard n8n nodes (Schedule Trigger, Google Sheets, Code, Gmail) and validated, with its reminder, validation, and dedupe logic exercised offline against sample appointments. It has not been import-tested on a live n8n instance, so run the test steps above with your own email first. If anything doesn't match your screen, the setup guide walks you through it.</p>
+<div class="ad-slot" data-slot="footer"></div>
+<footer>
+<p>Questions before or after buying? Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> — we reply within one business day.</p>
+<p>WorkflowStash — workflow templates &amp; business kits. <a href="/about.html">About Us</a> · <a href="/contact.html">Contact Us</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms of Service</a> · <a href="/faq.html">FAQ</a></p>
+</footer>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f8b09cf0ea794137a584acebe8b45e17"}'></script><!-- End Cloudflare Web Analytics --></body></html>
