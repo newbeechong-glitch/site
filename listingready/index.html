@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ListingReady for Photoshop — Marketplace Image Checker &amp; Batch Fixer</title>
+<meta name="description" content="ListingReady audits product photos in Photoshop against Amazon, Etsy, Shopify, eBay and Google Shopping image specs, then batch-exports corrected copies with a CSV + HTML report. Fully offline; originals are never modified.">
+<style>
+:root{
+  --ink:#1c2430; --muted:#5a6577; --line:#dde3ec; --bg:#f7f9fc;
+  --card:#ffffff; --accent:#175cd3; --accent-dark:#0f4aa8;
+  --pass:#137333; --warn:#9a6700; --fail:#b3261e; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.65;font-size:17px}
+a{color:var(--accent);text-decoration:none}
+a:hover,a:focus{text-decoration:underline}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.site{background:var(--card);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:16px;padding-bottom:16px}
+.brand{font-weight:700;font-size:1.15rem;color:var(--ink)}
+.brand span{color:var(--accent)}
+nav.main{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem}
+nav.main a{color:var(--muted)}
+nav.main a:hover,nav.main a:focus{color:var(--accent)}
+.hero{padding:56px 0 8px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700;color:var(--accent);margin:0 0 10px}
+h1{font-size:2.3rem;line-height:1.2;margin:0 0 14px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:44em;margin:0 0 22px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.badges li{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:4px 14px;font-size:.9rem;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.cta a{display:inline-block;border-radius:10px;padding:11px 20px;font-weight:600;
+  border:1px solid var(--accent)}
+.cta a.primary{background:var(--accent);color:#fff}
+.cta a.primary:hover,.cta a.primary:focus{background:var(--accent-dark);text-decoration:none}
+.cta a.secondary{background:var(--card);color:var(--accent)}
+.cta a.secondary:hover,.cta a.secondary:focus{text-decoration:none;border-color:var(--accent-dark)}
+.cta-note{color:var(--muted);font-size:.93rem;margin:6px 0 0}
+main{padding-bottom:24px}
+section{padding:30px 0 6px}
+h2{font-size:1.55rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1.12rem;margin:26px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:1.4em}
+li{margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin:0 0 18px}
+.note{background:#eef4ff;border:1px solid #c7dbfc;border-radius:var(--radius);padding:16px 20px;margin:0 0 18px}
+.note p:last-child,.card p:last-child{margin-bottom:0}
+.table-scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 18px}
+table{border-collapse:collapse;width:100%;font-size:.93rem;min-width:640px}
+caption{text-align:left;font-weight:600;padding:14px 16px 4px}
+th,td{text-align:left;padding:10px 14px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:none;color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:.06em}
+tbody th{font-weight:600;white-space:nowrap}
+td.yes{color:var(--pass);font-weight:600}
+td.no{color:var(--muted)}
+code{background:#eef1f6;border-radius:5px;padding:1px 6px;font-size:.92em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.verdict{font-weight:700}
+.verdict.pass{color:var(--pass)} .verdict.warn{color:var(--warn)} .verdict.fail{color:var(--fail)}
+.steps{counter-reset:step;list-style:none;padding:0}
+.steps>li{counter-increment:step;position:relative;padding:0 0 18px 52px;margin:0}
+.steps>li::before{content:counter(step);position:absolute;left:0;top:0;width:34px;height:34px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.steps strong{display:block;margin-bottom:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 20px;margin:0 0 10px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:10px 0 4px;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--card);margin-top:40px}
+footer.site .wrap{padding-top:24px;padding-bottom:32px;color:var(--muted);font-size:.92rem}
+footer.site nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}
+@media (max-width:640px){
+  h1{font-size:1.8rem} .hero{padding-top:36px}
+  nav.main{margin-left:0} body{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">Listing<span>Ready</span></div>
+    <nav class="main" aria-label="Page sections">
+      <a href="#checks">Audit checks</a>
+      <a href="#presets">Presets</a>
+      <a href="#versions">Full vs Lite</a>
+      <a href="#install">Install</a>
+      <a href="#usage">How to use</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#faq">FAQ</a>
+      <a href="#support">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">Photoshop plugin</p>
+    <h1>Check product photos against marketplace image specs — then fix the whole folder in batch.</h1>
+    <p class="lede">ListingReady runs inside Photoshop. Point it at a folder of product
+    photos, pick the marketplaces you sell on, and it measures every image against those
+    published specs — background purity, frame fill, dimensions and more — with exact
+    numbers, not vague advice. The full version then exports corrected copies, one
+    subfolder per marketplace, with a CSV&nbsp;+&nbsp;HTML audit report.</p>
+    <ul class="badges">
+      <li>Photoshop 23.3 or later</li>
+      <li>Windows &amp; macOS</li>
+      <li>Fully offline — no uploads</li>
+      <li>Originals never modified</li>
+      <li>$39 one-time · free Lite version</li>
+    </ul>
+    <div class="cta">
+      <a class="primary" href="https://beechong.gumroad.com/l/qizang">Buy ListingReady — $39 on Gumroad</a>
+      <a class="secondary" href="https://beechong.gumroad.com/l/cgraeo">Download free ListingReady Lite</a>
+    </div>
+    <p class="cta-note">ListingReady is also available via Gumroad: the full version is a
+    one-time $39 purchase, and Lite is a free download. Both are delivered as a
+    <code>.ccx</code> file you install with the Creative Cloud desktop app (see
+    <a href="#install">Install</a> below). The full version includes a 14-day refund if it
+    does not work on a supported Photoshop version — see the
+    <a href="terms.html">terms of use</a>.</p>
+  </div>
+
+  <section id="what" aria-labelledby="what-h">
+    <h2 id="what-h">What it does</h2>
+    <p>Selling the same product on Amazon, Etsy, Shopify, eBay and Google Shopping means
+    five different image rulebooks: a pure-white background and roughly 85% frame fill
+    here, 2000×2000&nbsp;px there, file-size caps somewhere else. Checking that by eye,
+    image by image, is slow — and an off-white background that <em>looks</em> white can
+    still fail a marketplace's automated checks.</p>
+    <p><strong>Audit first.</strong> ListingReady measures each image and reports
+    <span class="verdict pass">pass</span> / <span class="verdict warn">warn</span> /
+    <span class="verdict fail">fail</span> per check, per marketplace, showing the measured
+    values — for example the actual background RGB and what share of the border is truly
+    pure white.</p>
+    <p><strong>Then fix in batch</strong> (full version). One click exports corrected
+    copies: trimmed to the subject, padded to the target frame fill without upscaling,
+    flattened onto pure white where required, converted to sRGB, renamed to marketplace
+    conventions (<code>SKU.MAIN</code>, <code>SKU.PT01</code>, …), and JPEG-encoded at the
+    highest quality that fits each marketplace's file-size cap. Your original files are
+    opened read-only and never touched.</p>
+    <p><strong>Keep the proof.</strong> Every export run writes a CSV and an HTML audit
+    report next to the exports, so you can see what was wrong, what was fixed, and what
+    still needs a re-shoot. Too-small source images are flagged, never silently upscaled.</p>
+    <div class="note">
+      <p><strong>Honest limits.</strong> ListingReady measures and corrects geometry,
+      background and encoding. It does not remove shadows or props inside the frame, does
+      not invent resolution, and cannot guarantee marketplace approval — specs change and
+      final decisions rest with each marketplace. Marketplace names on this page describe
+      compatibility presets only; ListingReady is not affiliated with or endorsed by
+      Amazon, Etsy, Shopify, eBay or Google.</p>
+    </div>
+  </section>
+
+  <section id="checks" aria-labelledby="checks-h">
+    <h2 id="checks-h">The audit checks, explained</h2>
+    <p>Each image is measured once, then judged against every preset you selected. A check
+    can pass for one marketplace and fail for another — that is the point of the report.</p>
+
+    <h3>Background purity</h3>
+    <p>ListingReady samples the image border, estimates the background colour (the median
+    border colour) and measures what percentage of the border is pure white. For presets
+    that require a pure-white background (Amazon main image: RGB&nbsp;255,255,255), the
+    check passes when at least 98% of the border is pure white and the measured background
+    is at least RGB(253,253,253). Otherwise it fails and reports the measured RGB — so you
+    can see that your “white” backdrop is actually RGB(242,240,238). For presets where
+    white is merely preferred (Shopify, eBay, Google Shopping), a background of
+    RGB(245,245,245) or brighter passes; anything darker is a warning. Where the
+    background is any-colour (Amazon secondary, Etsy), there is no background check.</p>
+
+    <h3>Frame fill</h3>
+    <p>ListingReady finds the subject's bounding box — the pixels that differ from the
+    background, or the non-transparent pixels if the image has transparency — and reports
+    how much of the frame it fills, judged on the longer subject axis. Each preset has a
+    target with a tolerance: Amazon main aims for about 85% fill (±7 percentage points,
+    so 78–92% passes), Shopify and eBay about 85% (±10), Google Shopping about 80% (±12).
+    Below the range the product looks lost in the frame; above it, it may look cropped.
+    If the subject touches the frame edge, you also get an edge-clipping warning so you
+    can verify nothing is cut off. If no subject is detected at all — a blank or fully
+    white image — the check fails and says so.</p>
+
+    <h3>Dimensions</h3>
+    <p>The longest side is compared with each preset's minimum and recommended size.
+    Below the minimum is a fail (upscaling will not add detail); between minimum and
+    recommended is a warning, because zoom quality will suffer; at or above the
+    recommended size passes. Presets with a hard maximum (for example Shopify's
+    5000&nbsp;px cap) fail oversized images, which the export then downscales.</p>
+
+    <h3>Aspect ratio</h3>
+    <p>All current presets target a square 1:1 canvas. If your image's aspect ratio is
+    more than 2% off square, you get a warning — the export pads the canvas to fit rather
+    than cropping your product.</p>
+
+    <h3>Transparency</h3>
+    <p>If the image contains transparent pixels and the preset does not allow them (Amazon,
+    eBay, Google Shopping), the check fails; the export flattens onto white. Etsy and
+    Shopify allow transparency, so there it passes.</p>
+
+    <h3>Colour profile and bit depth</h3>
+    <p>Marketplaces expect sRGB. A non-sRGB profile (for example Adobe RGB) earns a
+    warning because colours may shift on upload; the export converts to sRGB. Images that
+    are not 8-bit (16-bit or 32-bit) are flagged and converted to 8-bit on export.</p>
+
+    <h3>File size and format</h3>
+    <p>Where a preset has a file-size cap, an oversized file fails; where it has a
+    recommended size (Etsy: 1&nbsp;MB), exceeding it warns. On export, JPEGs are encoded
+    at the highest quality that still fits the cap, instead of a fixed quality guess.
+    A format the preset does not prefer (for example a TIFF where JPEG is expected) warns,
+    and the export converts it.</p>
+  </section>
+
+  <section id="presets" aria-labelledby="presets-h">
+    <h2 id="presets-h">Marketplace presets and their spec values</h2>
+    <p>These are the values built into ListingReady's presets, based on the marketplaces'
+    publicly documented requirements. Marketplace specs change over time, so treat the
+    table as the plugin's current measuring stick, not as a promise about any
+    marketplace's current rules.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Built-in preset values</caption>
+        <thead>
+          <tr>
+            <th scope="col">Preset</th>
+            <th scope="col">Longest side (min / recommended / max)</th>
+            <th scope="col">Canvas</th>
+            <th scope="col">Background</th>
+            <th scope="col">Frame-fill target</th>
+            <th scope="col">Transparency</th>
+            <th scope="col">File size</th>
+            <th scope="col">Export format &amp; naming</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Amazon — main image</th>
+            <td>1000 / 2000 / 10000&nbsp;px</td>
+            <td>1:1</td>
+            <td>Pure white, RGB(255,255,255)</td>
+            <td>~85% (±7)</td>
+            <td>Not allowed</td>
+            <td>Max 10&nbsp;MB</td>
+            <td>JPEG, <code>{sku}.MAIN</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Amazon — secondary image</th>
+            <td>1000 / 2000 / 10000&nbsp;px</td>
+            <td>1:1</td>
+            <td>Any (lifestyle/infographic allowed)</td>
+            <td>—</td>
+            <td>Not allowed</td>
+            <td>Max 10&nbsp;MB</td>
+            <td>JPEG, <code>{sku}.PT{index:02}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Etsy — listing photo</th>
+            <td>635 / 2000 / no cap&nbsp;px</td>
+            <td>1:1</td>
+            <td>Any</td>
+            <td>—</td>
+            <td>Allowed</td>
+            <td>Recommended ≤&nbsp;1&nbsp;MB</td>
+            <td>JPEG, <code>{sku}-{index:02}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Shopify — product image</th>
+            <td>800 / 2048 / 5000&nbsp;px</td>
+            <td>1:1</td>
+            <td>White preferred</td>
+            <td>~85% (±10)</td>
+            <td>Allowed</td>
+            <td>Max 20&nbsp;MB</td>
+            <td>JPEG/PNG, <code>{sku}-{index:02}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">eBay — listing photo</th>
+            <td>500 / 1600 / no cap&nbsp;px</td>
+            <td>1:1</td>
+            <td>White preferred</td>
+            <td>~85% (±10)</td>
+            <td>Not allowed</td>
+            <td>Max 12&nbsp;MB</td>
+            <td>JPEG, <code>{sku}-{index:02}</code></td>
+          </tr>
+          <tr>
+            <th scope="row">Google Shopping — product image</th>
+            <td>250 / 1200 / no cap&nbsp;px</td>
+            <td>1:1</td>
+            <td>White/light preferred</td>
+            <td>~80% (±12)</td>
+            <td>Not allowed</td>
+            <td>Max 16&nbsp;MB</td>
+            <td>JPEG/PNG, <code>{sku}-{index:02}</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Notes on the values: Amazon's 1000&nbsp;px minimum is the threshold for zoom, with
+    2000&nbsp;px recommended. Etsy's first photo must be at least 635×635&nbsp;px, with
+    2000×2000&nbsp;px recommended, and files over 1&nbsp;MB may upload poorly. Shopify
+    recommends 2048×2048&nbsp;px for square images and caps uploads at 5000×5000&nbsp;px /
+    20&nbsp;MB. eBay requires at least 500&nbsp;px on the longest side (1600&nbsp;px
+    recommended for zoom) and caps files at 12&nbsp;MB. Google Merchant Center's minimum
+    is 100&nbsp;px generally and 250&nbsp;px for apparel; the preset uses the stricter
+    250&nbsp;px so apparel is covered, with a 16&nbsp;MB cap.</p>
+  </section>
+
+  <section id="versions" aria-labelledby="versions-h">
+    <h2 id="versions-h">ListingReady vs ListingReady Lite</h2>
+    <p>ListingReady Lite is the free, audit-only version: run it on a folder and see
+    exactly what would pass, warn or fail, before deciding whether you need the batch
+    fixer. The full version adds the fix-and-export pipeline, for a
+    one-time $39 perpetual licence — no subscription, no account, no licence key to
+    activate. Both versions export the CSV + HTML audit report. Both are also available
+    via Gumroad: <a href="https://beechong.gumroad.com/l/qizang">buy the full version
+    ($39)</a> or <a href="https://beechong.gumroad.com/l/cgraeo">download Lite for
+    free</a>.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Feature comparison</caption>
+        <thead>
+          <tr>
+            <th scope="col">Feature</th>
+            <th scope="col">ListingReady Lite (free)</th>
+            <th scope="col">ListingReady ($39 one-time)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Audit against all six presets (Amazon main/secondary, Etsy, Shopify, eBay, Google Shopping)</th>
+            <td class="yes">Yes</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Pass / warn / fail per check, with measured values</th>
+            <td class="yes">Yes</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Batch fix &amp; export corrected copies (trim, pad to fill, flatten on white, sRGB)</th>
+            <td class="no">No</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">One export subfolder per marketplace</th>
+            <td class="no">No</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Marketplace filename patterns (SKU.MAIN, SKU.PT01, …)</th>
+            <td class="no">No</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">JPEG quality fitted to file-size caps</th>
+            <td class="no">No</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">CSV + HTML audit report</th>
+            <td class="yes">Yes</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Fully offline, originals never modified</th>
+            <td class="yes">Yes</td>
+            <td class="yes">Yes</td>
+          </tr>
+          <tr>
+            <th scope="row">Price</th>
+            <td>Free</td>
+            <td>$39 one-time, perpetual</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="requirements" aria-labelledby="requirements-h">
+    <h2 id="requirements-h">Requirements</h2>
+    <ul>
+      <li><strong>Adobe Photoshop 23.3 or later</strong> (the plugin is built on Photoshop's
+        UXP plugin platform, which requires 23.3+).</li>
+      <li><strong>Windows or macOS</strong> — whichever your Photoshop runs on.</li>
+      <li>The <strong>Creative Cloud desktop app</strong>, which installs and manages
+        Photoshop plugins.</li>
+      <li>No internet connection needed to use the plugin: it works fully offline, makes
+        no network requests, and needs no account or sign-in.</li>
+    </ul>
+  </section>
+
+  <section id="install" aria-labelledby="install-h">
+    <h2 id="install-h">Installing the .ccx file</h2>
+    <ol class="steps">
+      <li><strong>Download the .ccx file</strong>
+        If you bought or downloaded ListingReady via Gumroad
+        (<a href="https://beechong.gumroad.com/l/qizang">full version</a> /
+        <a href="https://beechong.gumroad.com/l/cgraeo">free Lite</a>), download the
+        <code>.ccx</code> file from your Gumroad library. Save it somewhere you can find
+        it, such as your Downloads folder.</li>
+      <li><strong>Double-click the .ccx file</strong>
+        Your operating system hands it to the Creative Cloud desktop app, which shows an
+        install prompt naming the plugin. Confirm the installation and let Creative Cloud
+        finish.</li>
+      <li><strong>About the “outside the Marketplace” warning</strong>
+        If you obtained the .ccx directly rather than through the Adobe Marketplace,
+        Creative Cloud may warn that the plugin comes from outside the Marketplace and ask
+        you to confirm before installing. That warning is expected for directly distributed
+        plugins — it means Adobe did not review or deliver this copy, so only proceed if
+        the file came from your purchase/download source. If you did not expect to receive
+        a .ccx file, cancel and do not install it.</li>
+      <li><strong>Open the panel in Photoshop</strong>
+        Start (or restart) Photoshop, then choose <strong>Plugins → ListingReady</strong>
+        from the menu bar. The ListingReady panel opens; dock it wherever suits your
+        workspace.</li>
+    </ol>
+    <p>To update later, install the newer .ccx the same way. To remove the plugin, use the
+    Creative Cloud desktop app's plugin management, or Photoshop's Plugins menu options
+    where available.</p>
+  </section>
+
+  <section id="usage" aria-labelledby="usage-h">
+    <h2 id="usage-h">Using ListingReady, step by step</h2>
+    <ol class="steps">
+      <li><strong>Choose the image folder</strong>
+        In the panel's “1 · Images” section, click <strong>Choose image folder…</strong>
+        and pick the folder holding your product photos. ListingReady reads the image
+        files directly in that folder (JPEG, PNG, TIFF, PSD and WebP); it does not dig
+        into subfolders, so put the photos for one batch in one folder.</li>
+      <li><strong>Pick the marketplace presets</strong>
+        In “2 · Marketplaces”, tick every preset you sell on — for example Amazon main
+        plus Etsy plus Shopify. Each image will be judged against each ticked preset.</li>
+      <li><strong>Run the audit</strong>
+        In “3 · Audit”, click <strong>Run audit</strong>. The panel lists each image with
+        its verdict per preset and the individual checks behind it, including the measured
+        numbers (background RGB, border-white percentage, frame-fill percentage, pixel
+        dimensions). Read the fails first: they are the images a marketplace is most
+        likely to reject or downgrade.</li>
+      <li><strong>Fix &amp; export (full version)</strong>
+        In “4 · Fix &amp; export”, decide whether to export only files that warn/fail
+        (the default — clean passes are skipped) or everything, then click
+        <strong>Fix &amp; export copies…</strong> and choose an output folder. ListingReady
+        writes corrected copies into one subfolder per marketplace, applying the fixes the
+        audit marked as fixable: trim to the subject, pad to the target frame fill without
+        upscaling, flatten onto pure white where the preset requires it, convert to sRGB
+        and 8-bit, rename to the preset's pattern, and fit JPEG quality to the file-size
+        cap. Originals are never modified.</li>
+      <li><strong>Read the report</strong>
+        The output folder also gets a CSV report (for spreadsheets and records) and an
+        HTML report (open it in any browser). For every file and preset it lists each
+        check, its status and detail, and the exported filename. Anything still failing
+        after the fix — most commonly a source image that is simply too small — needs a
+        re-shoot or a larger original; the report tells you exactly which files those are.</li>
+      <li><strong>Upload the exports</strong>
+        Upload from the per-marketplace subfolders, not from your originals folder, so
+        each marketplace gets the copies prepared for its rules.</li>
+    </ol>
+  </section>
+
+  <section id="troubleshooting" aria-labelledby="troubleshooting-h">
+    <h2 id="troubleshooting-h">Troubleshooting</h2>
+
+    <h3>The panel is not visible</h3>
+    <ul>
+      <li>Look under Photoshop's <strong>Plugins</strong> menu for <strong>ListingReady</strong>;
+        the panel does not open by itself after installation.</li>
+      <li>If it is not in the menu, restart Photoshop — plugins installed while Photoshop
+        was running may not appear until the next launch.</li>
+      <li>Check your Photoshop version is 23.3 or later (<strong>Help → About
+        Photoshop</strong>). Older versions cannot run UXP plugins of this kind.</li>
+      <li>Confirm in the Creative Cloud desktop app that the plugin finished installing,
+        then reinstall the .ccx if it is missing or shows an error.</li>
+    </ul>
+
+    <h3>“No images found” / the folder looks empty to the plugin</h3>
+    <ul>
+      <li>ListingReady reads image files <em>directly inside</em> the folder you choose; it
+        does not scan subfolders. If your photos are nested one level down, choose the
+        folder that actually contains them.</li>
+      <li>Supported input formats are JPEG, PNG, TIFF, PSD and WebP. Other files in the
+        folder are ignored.</li>
+      <li>If the folder is on a removable or network drive, make sure it is mounted and
+        readable, or copy the batch to a local folder and audit that.</li>
+    </ul>
+
+    <h3>An image is flagged as too small and was not upscaled</h3>
+    <p>That is deliberate. If a source is below a preset's minimum longest side (for
+    example 800&nbsp;px against Amazon's 1000&nbsp;px minimum), no export setting can add
+    the missing detail, and upscaling would only produce a larger, softer file that still
+    fails zoom-quality expectations. ListingReady flags the file in the audit and the
+    report instead of silently upscaling it. The fix is a larger original: re-export from
+    your RAW/master file at full size, or re-shoot. The same applies to frame fill — if
+    reaching the target fill would require upscaling, the export shrinks the canvas around
+    the un-upscaled subject rather than enlarging the product.</p>
+
+    <h3>Shadows, props or background clutter are still in the exported image</h3>
+    <p>ListingReady's background fix flattens the image onto pure white and trims/pads the
+    canvas; it is not a background-removal or retouching tool. Shadows cast inside the
+    frame, props, hands, packaging text and similar content are part of the photograph and
+    remain in the export. If a marketplace requires the product alone on white, remove
+    those elements in Photoshop first (or re-shoot), then run ListingReady to verify the
+    result measures as pure white with the right frame fill.</p>
+
+    <h3>The background still does not measure as pure white</h3>
+    <p>Check the audit detail: it reports the measured background RGB and the percentage of
+    the border that is pure white. A gradient, vignette, shadow reaching the edge of the
+    frame, or a product that touches the border will all pull the border below the 98%
+    pure-white threshold even when the backdrop looks white. Trimming tighter or cleaning
+    the edges in Photoshop, then re-auditing, usually resolves it.</p>
+
+    <h3>Frame fill looks wrong for a lifestyle photo</h3>
+    <p>Frame fill is measured against the detected subject bounding box, which assumes a
+    product on a fairly uniform background. Busy lifestyle scenes can confuse subject
+    detection — which is why the Amazon secondary and Etsy presets do not apply a fill
+    target. Use the main-image presets for packshots, and treat fill numbers on lifestyle
+    images as advisory.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Frequently asked questions</h2>
+
+    <details>
+      <summary>Does ListingReady upload my images anywhere?</summary>
+      <p>No. It runs entirely inside Photoshop on your computer, makes no network
+      requests, and needs no account. Your images, filenames and reports never leave your
+      machine. See the <a href="privacy.html">privacy policy</a>.</p>
+    </details>
+
+    <details>
+      <summary>Will it modify my original photos?</summary>
+      <p>No. Originals are opened read-only. Corrected copies are written only to the
+      output folder you choose, one subfolder per marketplace.</p>
+    </details>
+
+    <details>
+      <summary>Does a “pass” guarantee the marketplace will accept my image?</summary>
+      <p>No. A pass means the image measures within the preset values built into the
+      plugin, which are based on publicly documented marketplace requirements.
+      Marketplaces change their rules and make the final decision themselves, and they
+      also judge things ListingReady does not measure, such as prohibited text, logos or
+      props. Treat the audit as a measuring tool, not an approval guarantee.</p>
+    </details>
+
+    <details>
+      <summary>What is the difference between Lite and the full version?</summary>
+      <p>Lite is free and audit-only: full measurements, pass/warn/fail results and the
+      CSV&nbsp;+&nbsp;HTML audit report, but no fixing or exporting of corrected images.
+      The full version ($39 one-time, perpetual) adds batch
+      fix-and-export, marketplace filename patterns and JPEG quality fitting.
+      See the <a href="#versions">comparison table</a>. Both are also available via
+      Gumroad: <a href="https://beechong.gumroad.com/l/cgraeo">Lite is a free
+      download</a> and the <a href="https://beechong.gumroad.com/l/qizang">full version
+      is $39</a>.</p>
+    </details>
+
+    <details>
+      <summary>Is it a subscription?</summary>
+      <p>No. The full version is a one-time $39 perpetual licence for one user on computers
+      you own or control. There is no account, activation server or licence key.</p>
+    </details>
+
+    <details>
+      <summary>Which Photoshop versions and operating systems are supported?</summary>
+      <p>Photoshop 23.3 or later, on Windows or macOS. Older Photoshop versions do not
+      support the plugin platform ListingReady is built on.</p>
+    </details>
+
+    <details>
+      <summary>Can it remove backgrounds, shadows or props?</summary>
+      <p>No. It flattens onto pure white where a preset requires it and corrects geometry
+      and encoding, but it does not cut out products or remove shadows, props or text
+      inside the frame. Do that retouching in Photoshop, then let ListingReady verify and
+      batch-export.</p>
+    </details>
+
+    <details>
+      <summary>Why wasn't my small image enlarged to meet the minimum size?</summary>
+      <p>Because upscaling does not add real detail. ListingReady flags too-small sources
+      in the audit and report so you can supply a larger original or re-shoot, rather than
+      quietly producing a bigger, softer file.</p>
+    </details>
+
+    <details>
+      <summary>What if it does not work on my Photoshop?</summary>
+      <p>Email support (below) with your Photoshop version and operating system. If
+      ListingReady does not work on a supported Photoshop version (23.3 or later), you can
+      request a refund within 14 days of purchase — see the
+      <a href="terms.html">terms of use</a>.</p>
+    </details>
+  </section>
+
+  <section id="support" aria-labelledby="support-h">
+    <h2 id="support-h">Support</h2>
+    <div class="card">
+      <p>Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a> for
+      help with installation, audits, exports or refunds. Including your Photoshop version,
+      your operating system, and — for audit questions — the relevant lines from the CSV or
+      HTML report will get you a useful answer faster. Please do not send your product
+      photos unless asked; the report numbers are usually enough.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="mailto:support@workflowstash.com">support@workflowstash.com</a>
+    </nav>
+    <p>ListingReady is a Photoshop plugin that audits product photos against marketplace
+    image specifications and batch-exports corrected copies. Marketplace names are used
+    only to describe compatibility presets; ListingReady is not affiliated with or
+    endorsed by Amazon, Etsy, Shopify, eBay or Google. Adobe and Photoshop are trademarks
+    of Adobe Inc.; ListingReady is not affiliated with Adobe.</p>
+  </div>
+</footer>
+
+</body>
+</html>
