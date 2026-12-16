@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockPreflight for Photoshop — Similars &amp; Metadata Checker</title>
+<meta name="description" content="StockPreflight checks a stock submission folder inside Photoshop before upload: it clusters near-duplicate images (similars), audits embedded XMP titles and keywords, and exports a CSV + HTML report. Fully local and read-only; no uploads.">
+<style>
+:root{
+  --ink:#1c2430; --muted:#5a6577; --line:#dde3ec; --bg:#f7f9fc;
+  --card:#ffffff; --accent:#175cd3; --accent-dark:#0f4aa8; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);background:var(--bg);line-height:1.65;font-size:17px}
+a{color:var(--accent);text-decoration:none}
+a:hover,a:focus{text-decoration:underline}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+header.site{background:var(--card);border-bottom:1px solid var(--line)}
+header.site .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:16px;padding-bottom:16px}
+.brand{font-weight:700;font-size:1.15rem;color:var(--ink)}
+.brand span{color:var(--accent)}
+nav.main{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem}
+nav.main a{color:var(--muted)}
+nav.main a:hover,nav.main a:focus{color:var(--accent)}
+.hero{padding:56px 0 8px}
+.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:700;color:var(--accent);margin:0 0 10px}
+h1{font-size:2.3rem;line-height:1.2;margin:0 0 14px}
+.lede{font-size:1.15rem;color:var(--muted);max-width:44em;margin:0 0 22px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.badges li{background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:4px 14px;font-size:.9rem;color:var(--muted)}
+main{padding-bottom:24px}
+section{padding:30px 0 6px}
+h2{font-size:1.55rem;line-height:1.3;margin:0 0 12px}
+h3{font-size:1.12rem;margin:26px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:1.4em}
+li{margin-bottom:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin:0 0 18px}
+.note{background:#eef4ff;border:1px solid #c7dbfc;border-radius:var(--radius);padding:16px 20px;margin:0 0 18px}
+.note p:last-child,.card p:last-child{margin-bottom:0}
+code{background:#eef1f6;border-radius:5px;padding:1px 6px;font-size:.92em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.steps{counter-reset:step;list-style:none;padding:0}
+.steps>li{counter-increment:step;position:relative;padding:0 0 18px 52px;margin:0}
+.steps>li::before{content:counter(step);position:absolute;left:0;top:0;width:34px;height:34px;
+  border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+  display:flex;align-items:center;justify-content:center}
+.steps strong{display:block;margin-bottom:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 20px;margin:0 0 10px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:10px 0 4px;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);background:var(--card);margin-top:40px}
+footer.site .wrap{padding-top:24px;padding-bottom:32px;color:var(--muted);font-size:.92rem}
+footer.site nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:12px}
+@media (max-width:640px){
+  h1{font-size:1.8rem} .hero{padding-top:36px}
+  nav.main{margin-left:0} body{font-size:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="brand">Stock<span>Preflight</span></div>
+    <nav class="main" aria-label="Page sections">
+      <a href="#what">What it does</a>
+      <a href="#checks">The checks</a>
+      <a href="#requirements">Requirements</a>
+      <a href="#usage">How to use</a>
+      <a href="#troubleshooting">Troubleshooting</a>
+      <a href="#faq">FAQ</a>
+      <a href="#support">Support</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <p class="eyebrow">Photoshop plugin</p>
+    <h1>Check a stock submission folder for similars and metadata problems — before you upload.</h1>
+    <p class="lede">StockPreflight runs inside Photoshop. Point it at a submission folder
+    and it clusters near-duplicate images (“similars” — a top refusal reason at stock
+    agencies), audits the embedded XMP titles and keywords against agency rules, and
+    exports a CSV&nbsp;+&nbsp;HTML report so you can choose your keepers before anything
+    reaches a review queue.</p>
+    <ul class="badges">
+      <li>Photoshop 23.3 or later</li>
+      <li>Windows &amp; macOS</li>
+      <li>Fully local — no uploads</li>
+      <li>Read-only analysis</li>
+      <li>No account or subscription</li>
+    </ul>
+  </div>
+
+  <section id="what" aria-labelledby="what-h">
+    <h2 id="what-h">What it does</h2>
+    <p>Similar content is one of the top reasons stock agencies refuse files — and
+    identical titles or keyword sets across similar images make it worse. StockPreflight
+    checks your submission folder before you upload, inside Photoshop, entirely
+    offline.</p>
+    <p><strong>Find your similars.</strong> Perceptual hashing plus colour analysis
+    clusters near-duplicate frames — same subject, same angle, slight crop or grade
+    differences — and flags clusters larger than the 3–5 variations agencies advise. You
+    pick the keepers; the rest never reach the review queue.</p>
+    <p><strong>Audit your metadata.</strong> Titles and keywords are read from embedded
+    XMP and checked against agency rules, including what happens inside a similars
+    cluster, where identical titles and near-identical keyword sets are flagged so you
+    can differentiate the first 10 keywords that matter most.</p>
+    <p><strong>Keep the record.</strong> Export a CSV and an HTML report with the batch:
+    which files clustered, which were flagged, and why.</p>
+    <div class="note">
+      <p><strong>Honest limits.</strong> Similars detection is a local estimate to help
+      you choose keepers; it cannot predict agency review decisions, and StockPreflight
+      does not generate keywords or guarantee acceptance. Agency rules change and final
+      decisions rest with each agency.</p>
+    </div>
+  </section>
+
+  <section id="checks" aria-labelledby="checks-h">
+    <h2 id="checks-h">The checks, explained</h2>
+
+    <h3>Similars clustering</h3>
+    <p>StockPreflight compares the images in your folder using perceptual hashing (a
+    fingerprint of each image's structure) together with colour analysis. Images that
+    are near-duplicates of each other — the same subject from the same angle, with only
+    slight crop or grading differences — are grouped into clusters. Clusters larger than
+    the 3–5 variations agencies advise submitting are flagged, so you can trim the set
+    down to the strongest frames before uploading. The clustering is an estimate for
+    choosing keepers, not a prediction of how any agency will judge the files.</p>
+
+    <h3>Title and keyword audit</h3>
+    <p>Titles and keywords are read from the XMP metadata embedded in your files and
+    checked against agency rules:</p>
+    <ul>
+      <li><strong>Keyword count</strong> — flagged when outside the 5–50 range agencies
+        advise.</li>
+      <li><strong>Duplicate keywords</strong> — the same keyword listed more than once.</li>
+      <li><strong>Singular/plural pairs</strong> — for example “dog” and “dogs” wasting
+        two slots on one concept.</li>
+      <li><strong>Over-long titles</strong> and <strong>missing metadata</strong> —
+        files with no embedded title or keywords are flagged rather than passed
+        silently.</li>
+      <li><strong>Non-sRGB colour profiles</strong> — flagged because colours may shift
+        in agency previews and delivery.</li>
+    </ul>
+
+    <h3>Metadata inside similars clusters</h3>
+    <p>Within a similars cluster, StockPreflight additionally flags
+    <strong>identical titles</strong> and <strong>near-identical keyword sets</strong>
+    across the clustered files. Similar images with copy-pasted metadata look like
+    duplicates twice over; differentiating them — especially the first 10 keywords,
+    which carry the most weight — gives each keeper its own chance in search.</p>
+
+    <h3>The report</h3>
+    <p>Every run can be exported as a CSV report (for spreadsheets and records) and an
+    HTML report (open it in any browser). For each file it records which cluster it
+    belongs to, which checks flagged it, and why — so the decisions you made before
+    uploading stay on record with the batch.</p>
+  </section>
+
+  <section id="requirements" aria-labelledby="requirements-h">
+    <h2 id="requirements-h">Requirements</h2>
+    <ul>
+      <li><strong>Adobe Photoshop 23.3 or later</strong> (the plugin is built on
+        Photoshop's UXP plugin platform, which requires 23.3+).</li>
+      <li><strong>Windows or macOS</strong> — whichever your Photoshop runs on.</li>
+      <li>A folder of images prepared for submission, ideally with titles and keywords
+        already embedded as XMP metadata.</li>
+      <li>No internet connection needed to use the plugin: it works fully offline, makes
+        no network requests, and needs no account, sign-in or licence key.</li>
+    </ul>
+  </section>
+
+  <section id="usage" aria-labelledby="usage-h">
+    <h2 id="usage-h">Using StockPreflight, step by step</h2>
+    <ol class="steps">
+      <li><strong>Install and open the panel</strong>
+        Install StockPreflight through the Creative Cloud desktop app (if you received a
+        <code>.ccx</code> file directly, double-click it and confirm the installation —
+        Creative Cloud may warn that the plugin comes from outside the Adobe
+        Marketplace; that warning is expected for directly distributed plugins, and you
+        should only proceed if the file came from a source you expected). Then start or
+        restart Photoshop and open the panel from the <strong>Plugins</strong> menu.</li>
+      <li><strong>Choose the submission folder</strong>
+        Point StockPreflight at the folder holding the images you are about to submit.
+        It reads only the folder you choose, and the analysis is read-only: your files
+        are never modified.</li>
+      <li><strong>Run the preflight</strong>
+        StockPreflight clusters near-duplicate images and audits the embedded titles and
+        keywords. Review the clusters first — especially any larger than 3–5 variations —
+        then the metadata flags, including identical titles and near-identical keyword
+        sets inside clusters.</li>
+      <li><strong>Choose keepers and fix metadata</strong>
+        Decide which frames in each cluster are worth submitting, and edit titles or
+        keywords in your usual metadata tool where the audit flagged problems. Re-run
+        the preflight to confirm the flags clear.</li>
+      <li><strong>Export the report</strong>
+        Export the CSV&nbsp;+&nbsp;HTML report and keep it with the batch, so you have a
+        record of what was clustered, what was flagged, and what you changed before
+        uploading to the agency.</li>
+    </ol>
+  </section>
+
+  <section id="troubleshooting" aria-labelledby="troubleshooting-h">
+    <h2 id="troubleshooting-h">Troubleshooting</h2>
+
+    <h3>The panel is not visible</h3>
+    <ul>
+      <li>Look under Photoshop's <strong>Plugins</strong> menu for
+        <strong>StockPreflight</strong>; the panel does not open by itself after
+        installation.</li>
+      <li>If it is not in the menu, restart Photoshop — plugins installed while Photoshop
+        was running may not appear until the next launch.</li>
+      <li>Check your Photoshop version is 23.3 or later (<strong>Help → About
+        Photoshop</strong>). Older versions cannot run UXP plugins of this kind.</li>
+      <li>Confirm in the Creative Cloud desktop app that the plugin finished installing,
+        then reinstall if it is missing or shows an error.</li>
+    </ul>
+
+    <h3>Files are flagged as missing titles or keywords</h3>
+    <p>StockPreflight reads titles and keywords from the XMP metadata embedded in the
+    image files themselves. If your titles and keywords live only in a spreadsheet, a
+    sidecar file, or an agency web form, the plugin cannot see them and will flag the
+    files as missing metadata. Embed the metadata in the files first (for example with
+    Photoshop's File Info or your usual keywording tool), then re-run the preflight.</p>
+
+    <h3>Two images I consider different were clustered as similars</h3>
+    <p>Similars detection is an estimate based on image structure and colour, not a
+    judgement of content. Frames of the same subject from the same angle will cluster
+    even if you consider them distinct — and an agency reviewer might see them the same
+    way. Treat a cluster as a prompt to compare the frames side by side and keep the
+    strongest, rather than as a verdict.</p>
+
+    <h3>A cluster is larger than 3–5 variations</h3>
+    <p>That flag mirrors agency guidance on how many variations of one subject to submit.
+    It does not mean the extra files are bad — it means submitting all of them risks a
+    similars refusal. Pick the keepers, hold the rest back, and keep the exported
+    report as your record of the decision.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Frequently asked questions</h2>
+
+    <details>
+      <summary>Does StockPreflight upload my images anywhere?</summary>
+      <p>No. It runs entirely inside Photoshop on your computer, makes no network
+      requests, and needs no account. Your images, filenames, metadata and reports never
+      leave your machine. See the <a href="privacy.html">privacy policy</a>.</p>
+    </details>
+
+    <details>
+      <summary>Will it modify my image files or metadata?</summary>
+      <p>No. The analysis is read-only. StockPreflight reads the folder you choose and
+      writes only the CSV&nbsp;+&nbsp;HTML report, where you tell it to. Editing titles
+      or keywords stays in your usual metadata tool.</p>
+    </details>
+
+    <details>
+      <summary>Does a clean preflight guarantee agency acceptance?</summary>
+      <p>No. Similars detection is a local estimate to help you choose keepers; it cannot
+      predict agency review decisions. Agencies also judge things StockPreflight does
+      not measure, such as technical quality, releases and commercial value. Treat the
+      preflight as a measuring tool, not an acceptance guarantee.</p>
+    </details>
+
+    <details>
+      <summary>Does it write titles or keywords for me?</summary>
+      <p>No. StockPreflight audits the titles and keywords already embedded in your files
+      — count, duplicates, singular/plural pairs, length, and overlap inside similars
+      clusters — but it does not generate metadata.</p>
+    </details>
+
+    <details>
+      <summary>Which Photoshop versions and operating systems are supported?</summary>
+      <p>Photoshop 23.3 or later, on Windows or macOS. Older Photoshop versions do not
+      support the plugin platform StockPreflight is built on.</p>
+    </details>
+
+    <details>
+      <summary>Is it a subscription?</summary>
+      <p>No. StockPreflight needs no account, activation server or licence key, and works
+      fully offline. Pricing and purchase options are shown on the store listing where
+      you obtained it; see the <a href="terms.html">terms of use</a> for the licence.</p>
+    </details>
+
+    <details>
+      <summary>What if it does not work on my Photoshop?</summary>
+      <p>Email support (below) with your Photoshop version and operating system. If
+      StockPreflight does not work on a supported Photoshop version (23.3 or later), you
+      can request a refund within 14 days of purchase — see the
+      <a href="terms.html">terms of use</a>.</p>
+    </details>
+  </section>
+
+  <section id="support" aria-labelledby="support-h">
+    <h2 id="support-h">Support</h2>
+    <div class="card">
+      <p>Email <a href="mailto:support@workflowstash.com">support@workflowstash.com</a>
+      for help with installation, similars clustering, metadata audits, reports or
+      refunds. Including your Photoshop version, your operating system, and — for audit
+      questions — the relevant lines from the CSV or HTML report will get you a useful
+      answer faster. Please do not send your submission images unless asked; the report
+      lines are usually enough.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <nav aria-label="Legal">
+      <a href="privacy.html">Privacy policy</a>
+      <a href="terms.html">Terms of use</a>
+      <a href="mailto:support@workflowstash.com">support@workflowstash.com</a>
+    </nav>
+    <p>StockPreflight is a Photoshop plugin that checks stock submission folders for
+    near-duplicate images and metadata problems before upload. Agency names are used only
+    to describe the rules the checks are based on; StockPreflight is not affiliated with
+    or endorsed by any stock agency. Adobe and Photoshop are trademarks of Adobe Inc.;
+    StockPreflight is not affiliated with Adobe.</p>
+  </div>
+</footer>
+
+</body>
+</html>
